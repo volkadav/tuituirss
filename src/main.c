@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include <curl/curl.h>
+#include <locale.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,6 +69,11 @@ static char *prompt_password(const char *prompt) {
 }
 
 int main(int argc, char **argv) {
+  /* Let ncursesw interpret multibyte (UTF-8) input and compute character
+   * widths from the user's locale; without this, non-ASCII text is drawn as
+   * "~@~X"-style escapes for unprintable bytes. */
+  setlocale(LC_ALL, "");
+
   const char *config_path = NULL;
   const char *theme_override = NULL;
 
