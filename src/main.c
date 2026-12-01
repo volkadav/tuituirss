@@ -178,7 +178,11 @@ int main(int argc, char **argv) {
       return 1;
     }
     api_set_credentials(api, cfg->username, pw);
-    if (api_login(api, cfg->username, pw) != 0) {
+    int login_rc = api_login(api, cfg->username, pw);
+    if (pwbuf) {
+      memset(pwbuf, 0, strlen(pwbuf));
+    }
+    if (login_rc != 0) {
       fprintf(stderr, "tuituirss: login failed: %s\n",
               api_last_error_string(api));
       if (api_last_error(api) == API_ERR_API_DISABLED) {

@@ -322,6 +322,9 @@ static json_t *api_call_once(ApiClient *c, const char *op, json_t *params) {
   }
 
   CURLcode rc = curl_easy_perform(c->curl);
+  /* The request body (which may contain the password/session id) is no longer
+   * needed once the transfer completes; scrub it before it is released. */
+  memset(body, 0, strlen(body));
   if (c->too_large) {
     set_error(c, API_ERR_HTTP, "response exceeded %u bytes",
               (unsigned)API_MAX_RESPONSE_BYTES);
