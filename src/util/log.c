@@ -33,6 +33,8 @@ void log_init(const char *path, bool debug) {
 
 void log_close(void) {
   if (g_log) {
+    fflush(g_log);
+    fsync(fileno(g_log));
     fclose(g_log);
     g_log = NULL;
   }

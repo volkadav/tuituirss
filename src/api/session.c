@@ -71,25 +71,44 @@ int session_save(const Config *cfg, const char *sid, int level) {
                       json_string(cfg->server_url ? cfg->server_url : ""));
 
   autofree char *path = session_path(cfg);
-  /* O_NOFOLLOW: never write through a planted symlink. The file is created
-   * with 0600 and fchmod'd in case it already existed with looser modes. */
-  int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0600);
+
+  /* Never write through a planted symlink: reject it up front, since rename()
+   * would silently replace the symlink rather than the file it points at. */
+  struct stat st;
+  if (lstat(path, &st) == 0 && S_ISLNK(st.st_mode)) {
+    json_decref(root);
+    return -1;
+  }
+
+  /* Write to a sibling temp file (O_NOFOLLOW + O_EXCL) and rename() it over
+   * the target so a crash mid-write cannot leave a truncated session file. */
+  autofree char *tmp = xasprintf("%s.tmp", path);
+  unlink(tmp);
+  int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
   if (fd < 0) {
     json_decref(root);
     return -1;
   }
-  fchmod(fd, 0600);
   FILE *fp = fdopen(fd, "w");
   if (!fp) {
     close(fd);
+    unlink(tmp);
     json_decref(root);
     return -1;
   }
   int rc = json_dumpf(root, fp, JSON_INDENT(2) | JSON_COMPACT);
-  if (fflush(fp) != 0) {
+  if (fflush(fp) != 0 || fsync(fd) != 0) {
     rc = -1;
   }
-  fclose(fp);
+  if (fclose(fp) != 0) {
+    rc = -1;
+  }
+  if (rc == 0 && rename(tmp, path) != 0) {
+    rc = -1;
+  }
+  if (rc != 0) {
+    unlink(tmp);
+  }
   json_decref(root);
   return rc == 0 ? 0 : -1;
 }
