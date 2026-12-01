@@ -2,6 +2,8 @@
 #include "model/model.h"
 #include "util/util.h"
 
+#include <limits.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -40,13 +42,37 @@ static int js_int(json_t *obj, const char *key, int def) {
     return def;
   }
   if (json_is_integer(v)) {
-    return (int)json_integer_value(v);
+    json_int_t i = json_integer_value(v);
+    if (i > INT_MAX) {
+      return INT_MAX;
+    }
+    if (i < INT_MIN) {
+      return INT_MIN;
+    }
+    return (int)i;
   }
   if (json_is_real(v)) {
-    return (int)json_real_value(v);
+    double d = json_real_value(v);
+    if (isnan(d)) {
+      return def;
+    }
+    if (d >= INT_MAX) {
+      return INT_MAX;
+    }
+    if (d <= INT_MIN) {
+      return INT_MIN;
+    }
+    return (int)d;
   }
   if (json_is_string(v)) {
-    return (int)strtol(json_string_value(v), NULL, 10);
+    long l = strtol(json_string_value(v), NULL, 10);
+    if (l > INT_MAX) {
+      return INT_MAX;
+    }
+    if (l < INT_MIN) {
+      return INT_MIN;
+    }
+    return (int)l;
   }
   return def;
 }
