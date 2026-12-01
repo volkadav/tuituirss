@@ -14,7 +14,7 @@
 #include "ui/ui.h"
 #include "util/util.h"
 
-#define TUIIRSS_VERSION "0.0.5"
+#define TUIIRSS_VERSION "0.1.0"
 
 static void usage(FILE *out) {
   fprintf(out,
