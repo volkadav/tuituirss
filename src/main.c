@@ -119,6 +119,15 @@ int main(int argc, char **argv) {
     cfg->theme = xstrdup(theme_override);
   }
 
+  if (cfg->insecure) {
+    fprintf(stderr, "tuituirss: warning: TLS certificate verification is "
+                    "disabled (insecure=true)\n");
+  }
+  if (cfg->server_url && strncmp(cfg->server_url, "https://", 8) != 0) {
+    fprintf(stderr, "tuituirss: warning: server_url is not https; credentials "
+                    "and content will be sent in cleartext\n");
+  }
+
   if (ensure_private_dir(cfg->data_dir) != 0) {
     fprintf(stderr,
             "tuituirss: warning: cannot secure data_dir %s "
