@@ -55,6 +55,8 @@ char *html_entity_decode(const char *s);
 char *html_to_text(const char *html);
 
 /* ---- urls ------------------------------------------------------------- */
+/* True if url begins with http:// or https:// (safe to hand to a browser). */
+bool url_is_http(const char *url);
 /* Extract http(s) URLs from text. Returns a newly allocated array of newly
  * allocated strings, or NULL with *count == 0. Free with url_free. */
 char **url_extract(const char *text, size_t *count);

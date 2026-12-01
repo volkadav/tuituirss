@@ -486,6 +486,10 @@ static bool url_starts_at(const char *p) {
   return strncmp(p, "http://", 7) == 0 || strncmp(p, "https://", 8) == 0;
 }
 
+bool url_is_http(const char *url) {
+  return url_starts_at(url);
+}
+
 static bool url_delim(unsigned char c) {
   return c == '\0' || isspace(c) || c == '<' || c == '>' || c == '"' ||
          c == '\'';

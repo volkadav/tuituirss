@@ -137,10 +137,16 @@ void article_rebuild(App *app) {
   /* ---- selectable link list ------------------------------------------ */
   char **urls = NULL;
   size_t nurls = 0, ucap = 0;
-  url_add(&urls, &nurls, &ucap, a->link);
-  url_add(&urls, &nurls, &ucap, a->comments_link);
+  if (url_is_http(a->link)) {
+    url_add(&urls, &nurls, &ucap, a->link);
+  }
+  if (url_is_http(a->comments_link)) {
+    url_add(&urls, &nurls, &ucap, a->comments_link);
+  }
   for (size_t i = 0; i < a->nattachments; i++) {
-    url_add(&urls, &nurls, &ucap, a->attachments[i].url);
+    if (url_is_http(a->attachments[i].url)) {
+      url_add(&urls, &nurls, &ucap, a->attachments[i].url);
+    }
   }
 
   size_t ncontent = 0;
@@ -268,6 +274,10 @@ void article_open_link(App *app) {
     return;
   }
   const char *url = app->art_links[app->art_link_sel].url;
+  if (!url_is_http(url)) {
+    ui_status(app, true, "Refusing to open non-http(s) link");
+    return;
+  }
   const char *browser = app->cfg->browser;
 
   /* Release the terminal so terminal browsers can take it over. */
