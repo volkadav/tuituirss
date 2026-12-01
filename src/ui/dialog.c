@@ -38,8 +38,12 @@ char *dialog_input(App *app, const char *title, const char *initial) {
   getmaxyx(win, wh, ww);
   (void)wh;
 
-  char buf[1024];
-  snprintf(buf, sizeof buf, "%s", initial ? initial : "");
+  size_t cap = strlen(initial ? initial : "") + 16;
+  if (cap < 256) {
+    cap = 256;
+  }
+  char *buf = xmalloc(cap);
+  snprintf(buf, cap, "%s", initial ? initial : "");
   size_t pos = strlen(buf);
   char *result = NULL;
   bool done = false;
@@ -87,7 +91,11 @@ char *dialog_input(App *app, const char *title, const char *initial) {
       pos = strlen(buf);
       break;
     default:
-      if (ch >= 32 && ch < 127 && strlen(buf) < sizeof(buf) - 1) {
+      if (ch >= 32 && ch < 127) {
+        if (strlen(buf) + 2 > cap) {
+          cap *= 2;
+          buf = xrealloc(buf, cap);
+        }
         memmove(buf + pos + 1, buf + pos, strlen(buf + pos) + 1);
         buf[pos] = (char)ch;
         pos++;
@@ -96,6 +104,7 @@ char *dialog_input(App *app, const char *title, const char *initial) {
     }
   }
   delwin(win);
+  free(buf);
   return result;
 }
 

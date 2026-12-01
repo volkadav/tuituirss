@@ -51,9 +51,14 @@ static char *prompt_password(const char *prompt) {
   fputs(prompt, out);
   fflush(out);
 
-  char buf[512] = "";
-  if (!fgets(buf, sizeof buf, in)) {
-    buf[0] = '\0';
+  char *line = NULL;
+  size_t cap = 0;
+  ssize_t n = getline(&line, &cap, in);
+  if (n < 0) {
+    free(line);
+    line = xstrdup("");
+  } else {
+    line[strcspn(line, "\r\n")] = '\0';
   }
 
   if (have) {
@@ -64,8 +69,7 @@ static char *prompt_password(const char *prompt) {
     fclose(tty);
   }
 
-  buf[strcspn(buf, "\r\n")] = '\0';
-  return xstrdup(buf);
+  return line;
 }
 
 int main(int argc, char **argv) {
