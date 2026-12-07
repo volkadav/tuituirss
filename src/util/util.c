@@ -487,6 +487,9 @@ static bool url_starts_at(const char *p) {
 }
 
 bool url_is_http(const char *url) {
+  if (!url) {
+    return false;
+  }
   return url_starts_at(url);
 }
 

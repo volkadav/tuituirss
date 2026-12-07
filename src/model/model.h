@@ -122,6 +122,9 @@ typedef struct {
 void category_free(Category *arr, size_t n);
 void feed_free(Feed *arr, size_t n);
 void label_free(Label *arr, size_t n);
+/* Release the fields owned by a single Headline (but not the Headline itself). */
+void headline_clear(Headline *h);
+/* Release an array of Headlines and their contents. */
 void headline_free(Headline *arr, size_t n);
 
 /* ---- parsers (content JSON -> owned structs) ------------------------- */

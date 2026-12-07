@@ -98,6 +98,13 @@ void test_util(void) {
   CHECK(urls == NULL);
   url_free(urls, nurls);
 
+  /* scheme check must tolerate absent fields (NULL/empty from the API) */
+  CHECK(!url_is_http(NULL));
+  CHECK(!url_is_http(""));
+  CHECK(url_is_http("http://x.test/"));
+  CHECK(url_is_http("https://x.test/"));
+  CHECK(!url_is_http("file:///etc/passwd"));
+
   /* --- color theme names -------------------------------------------- */
   CHECK(render_theme_valid("dark"));
   CHECK(render_theme_valid("light"));

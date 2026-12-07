@@ -192,8 +192,7 @@ int article_load(App *app, int article_id) {
   app->article = xcalloc(1, sizeof(Headline));
   app->article[0] = arr[0];
   for (size_t i = 1; i < n; i++) {
-    Headline tmp = arr[i];
-    headline_free(&tmp, 1);
+    headline_clear(&arr[i]);
   }
   free(arr);
   article_rebuild(app);

@@ -242,7 +242,7 @@ void label_free(Label *arr, size_t n) {
   free(arr);
 }
 
-static void headline_clear(Headline *h) {
+void headline_clear(Headline *h) {
   free(h->guid);
   free(h->title);
   free(h->link);
